@@ -3,42 +3,41 @@
 \usepackage[utf8]{inputenc}
 \usepackage[spanish]{babel}
 \usepackage{lmodern}
-\usepackage[margin=1.8cm]{geometry}
+\usepackage[margin=1.5cm]{geometry}
 \usepackage{graphicx}
 \usepackage{csquotes}
 \usepackage[hidelinks]{hyperref}
 \usepackage[backend=biber,style=ieee]{biblatex}
 \addbibresource{referencias.bib}
 \setlength{\parskip}{3pt}
+\usepackage{titlesec}
+\titlespacing*{\section}{0pt}{6pt}{2pt}
 
 \begin{document}
 
 \begin{center}
 {\large\bfseries FORM-IC-01: Arquitectura orientada a eventos en PagerDuty}\par
-Angel Daniel Zambrano Yong \textbar{} Aplicaciones Distribuidas, 7.º B \textbar{} UTEQ \textbar{} 28 de noviembre de 2026\par
+Angel Daniel Zambrano Yong \textbar{} Aplicaciones Distribuidas, 7.º B \textbar{} UTEQ \textbar{} 29 de noviembre de 2026\par
 \end{center}
 
-\section*{1. El sistema y su escala}
-% Con tus palabras: qué es PagerDuty, quién lo usa y para qué.
-% Pon las cifras del artículo (16 000 ejecuciones, 99,9993 %, 99,9974 %) y cita así: \cite{balakavi2026watchtower}
+\section*{1. El sistema y su confiabilidad}
+PagerDuty es una plataforma de gestión de incidentes que usan los equipos de operaciones y desarrollo para enterarse a tiempo cuando algo falla en sus sistemas. Recibe eventos de monitoreo, los convierte en incidentes, los escala y avisa a la persona de guardia por correo, SMS o notificación push. Su confiabilidad se puede medir: en 30 días corrieron unas 16\,000 pruebas de recorridos en \textit{staging} y producción con 99,8\,\% de éxito, y el flujo de evento a notificación aceptó el 99,9993\,\% de los eventos y entregó el 99,9974\,\% de las notificaciones, por encima de su SLO de 99,99\,\% \cite{balakavi2026watchtower}.
 
 \section*{2. Arquitectura: eventos y Kafka}
-% Cómo entra un evento, se crea el incidente y se avisa al responsable.
-% Qué papel tiene Kafka. Apóyate en \cite{raptis2023kafka} para explicar pub/sub y las réplicas.
+Un evento llega a la Events API, pasa por la tubería de ingesta y crea un incidente; si el responsable principal no contesta, la política lo escala al siguiente nivel hasta que alguien lo atiende \cite{balakavi2026watchtower}. Kafka es la columna de esa ingesta y del procesamiento asíncrono. Funciona con el modelo publicar/suscribir: los productores publican en un \textit{broker} que hace de centro y reparte los datos a varios suscriptores en tiempo real \cite{raptis2023kafka}. Cada tema se divide en particiones, y las réplicas son copias de esas particiones guardadas en varios \textit{brokers}, así que si uno cae los datos no se pierden \cite{raptis2023kafka}.
 
 \section*{3. El fallo del 28 de agosto de 2025}
-% Qué pasó, por qué el monitoreo no lo vio a tiempo.
+Ese día un error lógico en una función que se estaba activando de forma gradual volvió inestable a Kafka bajo carga, y fue uno de los incidentes más serios que han tenido frente a sus clientes \cite{balakavi2026watchtower}. Las señales que vigilaban antes de avanzar un despliegue miraban la salud de cada servicio y de la infraestructura. El problema es que un cambio puede pasar el análisis canary y verse bien en los tableros mientras un recorrido completo del cliente está roto, y esta falla solo apareció del todo con el tráfico real de producción \cite{balakavi2026watchtower}.
 
 \section*{4. La respuesta: Watchtower y despliegue gradual}
-% Qué construyeron, cómo detiene un despliegue. Relaciónalo con canary \cite{malhotra2024canary}.
-% Pon también la limitación que ellos mismos reconocen.
+Crearon Watchtower, una plataforma que prueba de punta a punta los recorridos críticos por API y por interfaz \cite{balakavi2026watchtower}. Sus despliegues ya eran graduales, por entornos y porciones de tráfico, y ahora en cada salto se ejecutan esas pruebas; si alguna falla, el despliegue se detiene ahí. Es la idea del despliegue canary que evalúan Malhotra \textit{et al.}, donde el cambio se promueve a producción por partes y sin tiempo de caída \cite{malhotra2024canary}, con la diferencia de que la condición para avanzar es que el usuario pueda completar su flujo. Ellos mismos admiten que esto no habría evitado necesariamente la falla de Kafka del 28 de agosto \cite{balakavi2026watchtower}.
 
 \section*{5. Lección para el PFC (SGIRI)}
-% Qué te llevas para tu proyecto, con un ejemplo concreto del SGIRI.
+En el esqueleto de E1 del SGIRI Distribuido cada servicio responde \texttt{/actuator/health}, pero que todos digan \texttt{UP} no asegura que el flujo funcione. En E2, cuando entre el servicio de notificaciones con RabbitMQ, la prueba de humo del despliegue en Docker Compose (issue 22, que me toca) va a recorrer el caso completo: se registra una incidencia, \texttt{servicio-incidencias} publica \texttt{ticket.creado} y al técnico asignado le llega el aviso. Si el aviso no llega, la nueva versión no se despliega hasta encontrar la causa.
 
 \section*{Declaración de uso de IA}
-% Escribe aquí lo que realmente hiciste con IA y lo que hiciste tú.
+Claude verificó las referencias con DOI, armó la plantilla de LaTeX y revisó la redacción con cambios pequeños. Yo leí y subrayé las fuentes (capturas en \texttt{evidencias/}) y escribí el análisis.
 
-\printbibliography[title={Referencias}]
+{\small\printbibliography[title={Referencias}]}
 
 \end{document}
