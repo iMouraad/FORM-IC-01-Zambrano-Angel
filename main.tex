@@ -1,0 +1,44 @@
+\documentclass[10pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage[spanish]{babel}
+\usepackage{lmodern}
+\usepackage[margin=1.8cm]{geometry}
+\usepackage{graphicx}
+\usepackage{csquotes}
+\usepackage[hidelinks]{hyperref}
+\usepackage[backend=biber,style=ieee]{biblatex}
+\addbibresource{referencias.bib}
+\setlength{\parskip}{3pt}
+
+\begin{document}
+
+\begin{center}
+{\large\bfseries FORM-IC-01: Arquitectura orientada a eventos en PagerDuty}\par
+Angel Daniel Zambrano Yong \textbar{} Aplicaciones Distribuidas, 7.º B \textbar{} UTEQ \textbar{} 28 de noviembre de 2026\par
+\end{center}
+
+\section*{1. El sistema y su escala}
+% Con tus palabras: qué es PagerDuty, quién lo usa y para qué.
+% Pon las cifras del artículo (16 000 ejecuciones, 99,9993 %, 99,9974 %) y cita así: \cite{balakavi2026watchtower}
+
+\section*{2. Arquitectura: eventos y Kafka}
+% Cómo entra un evento, se crea el incidente y se avisa al responsable.
+% Qué papel tiene Kafka. Apóyate en \cite{raptis2023kafka} para explicar pub/sub y las réplicas.
+
+\section*{3. El fallo del 28 de agosto de 2025}
+% Qué pasó, por qué el monitoreo no lo vio a tiempo.
+
+\section*{4. La respuesta: Watchtower y despliegue gradual}
+% Qué construyeron, cómo detiene un despliegue. Relaciónalo con canary \cite{malhotra2024canary}.
+% Pon también la limitación que ellos mismos reconocen.
+
+\section*{5. Lección para el PFC (SGIRI)}
+% Qué te llevas para tu proyecto, con un ejemplo concreto del SGIRI.
+
+\section*{Declaración de uso de IA}
+% Escribe aquí lo que realmente hiciste con IA y lo que hiciste tú.
+
+\printbibliography[title={Referencias}]
+
+\end{document}
